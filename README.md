@@ -77,7 +77,7 @@ Weitere Attribute für eigene Vorlagen: `artikel`, `artikel_mit_bild`, `heute_er
 Hinweis: Android aktualisiert Widgets standardmäßig nur alle 30 Minuten bei eingeschaltetem Bildschirm. Für sofortige Updates in den Android-Einstellungen unter *Benachrichtigungen → Benachrichtigungen lesen, beantworten & steuern* die Home-Assistant-App erlauben.
 
 ## Foto & Notiz zu einem Artikel
-Lange auf einen Artikel drücken → **📷 Foto hinzufügen** (Kamera oder Galerie) bzw. **ⓘ Notiz anlegen**. In der Liste zeigt ein kleines Kamera- bzw. i-Symbol am Artikel, dass etwas hinterlegt ist. Foto und Notiz werden automatisch gelöscht, sobald der Artikel nicht mehr auf der Liste steht (gelöscht oder nach dem Abhaken um 0 Uhr). Das ⚙️ oben rechts im Bearbeiten-Fenster öffnet die Artikel-Einstellungen (Geschäft, Bereich im Geschäft).
+Lange auf einen Artikel drücken → **📷 Foto hinzufügen** (Kamera oder Galerie) bzw. **ⓘ Notiz anlegen**. In der Liste zeigt ein blaues Kamera-Symbol (oben links) bzw. ein gelbes i (oben rechts) am Artikel, dass etwas hinterlegt ist. Das Geschäft wählst du über den Knopf links neben „Foto hinzufügen“. Foto und Notiz werden automatisch gelöscht, sobald der Artikel nicht mehr auf der Liste steht (gelöscht oder nach dem Abhaken um 0 Uhr). Das ⚙️ oben rechts im Bearbeiten-Fenster öffnet die Artikel-Einstellungen (Bereich im Geschäft).
 
 ## Bereiche im Geschäft
 Die Liste wird nach Bereichen sortiert – in der Reihenfolge, in der du durch den Laden gehst: Obst & Gemüse, Brot & Backwaren, Frischetheke, Kühlregal, Nährmittel & Konserven, Gewürze/Öl/Soßen, Kaffee/Tee/Frühstück, Süßwaren & Snacks, Getränke, Drogerie & Haushalt, Tiefkühltruhe, Sonstiges.

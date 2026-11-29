@@ -4,7 +4,7 @@
  * mit Reitern für Geschäfte.
  * https://github.com/domiundergroun/Einkaufsliste
  */
-const CARD_VERSION = "2.1.0";
+const CARD_VERSION = "2.1.1";
 
 const ACCENTS = {
   bring: ["#ee524f", "#d63d3a"],
@@ -264,6 +264,18 @@ async function resizeImage(file, max = 1280, quality = 0.82) {
     URL.revokeObjectURL(url);
   }
 }
+
+const PHOTO_PLACEHOLDER = `<svg class="ph-art" viewBox="0 0 160 120" aria-hidden="true">
+  <defs><linearGradient id="phsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3FF"/><stop offset="1" stop-color="#EAF6FF"/></linearGradient>
+  <linearGradient id="phhill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7BD389"/><stop offset="1" stop-color="#3FA65A"/></linearGradient>
+  <linearGradient id="phhill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8E6A1"/><stop offset="1" stop-color="#6CC67A"/></linearGradient></defs>
+  <g transform="rotate(-6 70 64)"><rect x="18" y="20" width="104" height="80" rx="10" fill="#fff" stroke="#E3E8EE" stroke-width="2"/>
+  <rect x="26" y="28" width="88" height="56" rx="6" fill="url(#phsky)"/><circle cx="96" cy="42" r="8" fill="#FFD54A"/>
+  <path d="M26 72l22-20 16 14 14-12 36 30v6a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6z" fill="url(#phhill)"/>
+  <path d="M26 78l18-12 20 10 20-8 30 14v2a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6z" fill="url(#phhill2)"/></g>
+  <g transform="translate(98 70)"><circle cx="20" cy="20" r="21" fill="var(--acc, #ee524f)"/><rect x="9" y="13" width="22" height="16" rx="4" fill="#fff"/>
+  <rect x="15" y="10" width="10" height="5" rx="2" fill="#fff"/><circle cx="20" cy="21" r="5" fill="var(--acc, #ee524f)"/><circle cx="20" cy="21" r="2.6" fill="#fff"/></g>
+</svg>`;
 
 const emojiCache = new Map();
 
@@ -839,14 +851,35 @@ form.add input::placeholder { color: var(--secondary-text-color); opacity: .8; }
 .ed-cat-cur { margin-left: auto; color: var(--primary-text-color); font-weight: 600; }
 .ed-acc[open] > summary .acc-chev { transform: rotate(180deg); }
 .ed-acc .cat-pick { padding-bottom: 10px; }
-/* kleine Symbole auf den Kacheln: Foto / Notiz */
-.mini-badges { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 3px; }
-.mb { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #444;
-  box-shadow: 0 2px 6px rgba(0,0,0,.25); }
-.mb svg { width: 12px; height: 12px; }
-.mb.info { background: #2f80ed; color: #fff; font-weight: 800; font-size: 12px; font-family: Georgia, serif; }
-.row .mini-badges { position: static; margin-right: 2px; }
-.tile.checked .mini-badges { opacity: .6; }
+/* kleine Symbole auf den Kacheln: Kamera oben links (blau), i oben rechts (gelb) – ohne Hintergrund */
+.mb-cam, .mb-info { position: absolute; top: 6px; line-height: 1; pointer-events: none; z-index: 1; }
+.mb-cam { left: 8px; color: #1E78FF; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.mb-cam svg { width: 20px; height: 20px; display: block; }
+.mb-info { right: 9px; color: #FFD21F; font: 900 19px/1 Georgia, "Times New Roman", serif;
+  text-shadow: 0 0 2px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.45); }
+.tile.checked .mb-cam { left: 30px; }
+.tile.has-store .mb-info { right: 32px; }
+.tile.checked .mb-cam, .tile.checked .mb-info { opacity: .65; }
+.mini-badges { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; }
+.row .mb-cam, .row .mb-info { position: static; }
+.row .mb-cam svg { width: 18px; height: 18px; }
+.recent .mb-cam, .recent .mb-info { display: none; }
+/* Geschäft-Knopf im Bearbeiten-Fenster */
+#ed-store-btn .st-logo { display: inline-flex; }
+#ed-store-btn .slogo { width: 20px; height: 20px; font-size: 15px; }
+#ed-store-btn .st-chev { display: inline-flex; color: var(--secondary-text-color); transition: transform .2s; }
+#ed-store-btn .st-chev svg { width: 18px; height: 18px; color: inherit; }
+#ed-store-btn.open .st-chev { transform: rotate(180deg); }
+.ed-store-pick { margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--secondary-background-color); animation: fade .2s ease; }
+.ed-store-pick[hidden] { display: none; }
+.ed-sp-title { font-size: .78rem; font-weight: 700; color: var(--secondary-text-color); margin-bottom: 8px; }
+/* Foto-Platzhalter */
+.ph-empty { display: none; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px; }
+.ed-photo.loading .ph-empty { display: flex; }
+.ed-photo.loading img { display: none; }
+.ed-photo.loading::after { content: none; }
+.ph-art { width: 150px; height: auto; }
+.ph-text { font-size: .85rem; color: var(--secondary-text-color); text-align: center; }
 `;
 
 class EinkaufslisteCard extends HTMLElement {
@@ -1232,11 +1265,18 @@ class EinkaufslisteCard extends HTMLElement {
             <label>Name</label><input id="ed-name">
             <label>Beschreibung (Menge, Marke …)</label><input id="ed-spec" placeholder="z. B. 2 Liter, Bio">
             <div class="ed-tools">
+              <button type="button" class="tool-btn" id="ed-store-btn"><span class="st-logo"></span><span class="st-name">Überall</span>
+                <span class="st-chev">${ICONS.chevron}</span></button>
               <button type="button" class="tool-btn" id="ed-photo-btn">${ICONS.camera}<span>Foto hinzufügen</span></button>
               <button type="button" class="tool-btn" id="ed-note-btn"><span class="i-dot">i</span><span>Notiz anlegen</span></button>
               <input type="file" accept="image/*" id="ed-file" hidden>
             </div>
+            <div class="ed-store-pick" hidden>
+              <div class="ed-sp-title">Wo kaufst du das?</div>
+              <div class="store-pick"></div>
+            </div>
             <div class="ed-photo" hidden>
+              <div class="ph-empty">${PHOTO_PLACEHOLDER}<span class="ph-text">Foto wird geladen …</span></div>
               <img id="ed-img" alt="Foto">
               <button type="button" class="ph-del" title="Foto entfernen">✕</button>
             </div>
@@ -1247,7 +1287,6 @@ class EinkaufslisteCard extends HTMLElement {
             <p class="ed-info">📷 Foto und Notiz verschwinden automatisch, sobald der Artikel nicht mehr auf der Liste steht.</p>
             <div class="ed-settings" hidden>
               <div class="ed-set-title">${ICONS.gear}<span>Artikel-Einstellungen</span></div>
-              <label>Geschäft</label><div class="store-pick"></div>
               <details class="ed-acc">
                 <summary><span>Bereich im Geschäft</span><span class="ed-cat-cur"></span><span class="acc-chev">${ICONS.chevron}</span></summary>
                 <div class="store-pick cat-pick"></div>
@@ -1422,6 +1461,9 @@ class EinkaufslisteCard extends HTMLElement {
       if (!b) return;
       this._editStore = b.dataset.store || "";
       for (const x of this._els.pick.querySelectorAll("button")) x.classList.toggle("sel", x === b);
+      this._updateEdStore();
+      this._els.edStorePick.hidden = true;
+      this._els.edStoreBtn.classList.remove("open");
     });
     for (const inp of [this._els.edName, this._els.edSpec]) {
       inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") this._saveEditor(); if (ev.key === "Escape") this._closeEditor(); });
@@ -1431,7 +1473,12 @@ class EinkaufslisteCard extends HTMLElement {
     Object.assign(this._els, {
       edSettings: $(".ed-settings"), edPhoto: $(".ed-photo"), edImg: $("#ed-img"), edFile: $("#ed-file"),
       edNoteWrap: $(".ed-note"), edNote: $("#ed-note"), edPhotoBtn: $("#ed-photo-btn"), edNoteBtn: $("#ed-note-btn"),
-      edCatCur: $(".ed-cat-cur"), edAcc: $(".ed-acc"),
+      edCatCur: $(".ed-cat-cur"), edAcc: $(".ed-acc"), edStoreBtn: $("#ed-store-btn"), edStorePick: $(".ed-store-pick"),
+      phText: $(".ph-text"),
+    });
+    this._els.edStoreBtn.addEventListener("click", () => {
+      this._els.edStorePick.hidden = !this._els.edStorePick.hidden;
+      this._els.edStoreBtn.classList.toggle("open", !this._els.edStorePick.hidden);
     });
     $("#ed-gear").addEventListener("click", () => {
       this._els.edSettings.hidden = !this._els.edSettings.hidden;
@@ -2018,6 +2065,10 @@ class EinkaufslisteCard extends HTMLElement {
     this._els.catPick.innerHTML = this._catSettings.catalog.map((c) => `<button type="button" data-cat="${esc(c.id)}"
       class="${this._editCat === c.id ? "sel" : ""}"><span class="slogo semoji">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join("");
     this._updateEdCat();
+    this._updateEdStore();
+    this._els.edStorePick.hidden = true;
+    this._els.edStoreBtn.classList.remove("open");
+    this._els.edStoreBtn.hidden = !stores.length;
     // Artikel-Einstellungen und Bereich starten eingeklappt
     this._els.edSettings.hidden = true;
     this.shadowRoot.querySelector("#ed-gear").classList.remove("on");
@@ -2039,10 +2090,10 @@ class EinkaufslisteCard extends HTMLElement {
         .then((r) => {
           if (this._editUid !== uid || this._edPhotoChange) return;
           if (r && r.data) { this._edPhoto = r.data; this._showEdPhoto(r.data); }
-          else { this._edHadPhoto = false; this._els.edPhoto.hidden = true; }
+          else { this._els.phText.textContent = "Foto nicht mehr vorhanden – tippe auf „Foto ändern“"; }
           this._updateEdTools();
         })
-        .catch(() => this._edPhotoMsg("Foto konnte nicht geladen werden."));
+        .catch(() => { this._els.phText.textContent = "Foto konnte nicht geladen werden"; });
     }
     this._updateEdTools();
     this._els.sheet.hidden = false;
@@ -2050,6 +2101,7 @@ class EinkaufslisteCard extends HTMLElement {
 
   _showEdPhoto(src) {
     this._els.edPhoto.hidden = false;
+    if (!src) this._els.phText.textContent = "Foto wird geladen …";
     this._els.edPhoto.classList.toggle("loading", !src);
     if (src) this._els.edImg.src = src;
     else this._els.edImg.removeAttribute("src");
@@ -2065,6 +2117,13 @@ class EinkaufslisteCard extends HTMLElement {
     this._els.edPhotoBtn.classList.toggle("on", hasPhoto);
     const noteOpen = !this._els.edNoteWrap.hidden;
     this._els.edNoteBtn.hidden = noteOpen;
+  }
+
+  _updateEdStore() {
+    const store = this._storeById(this._editStore);
+    this._els.edStoreBtn.querySelector(".st-logo").innerHTML = store ? storeLogo(store) : `<span class="slogo semoji">🛒</span>`;
+    this._els.edStoreBtn.querySelector(".st-name").textContent = store ? store.name : "Überall";
+    this._els.edStoreBtn.classList.toggle("on", !!store);
   }
 
   _updateEdCat() {
@@ -2158,19 +2217,21 @@ class EinkaufslisteCard extends HTMLElement {
     const icons = this._config.show_icons === true;
     const spec = item.description ? `<span class="spec">${esc(item.description)}</span>` : "";
     const badge = badgeStore ? `<span class="badge-store">${storeLogo(badgeStore)}</span>` : "";
-    const extras = scope === "r" ? "" : (this._hasPhoto(item) ? `<span class="mb" title="Foto">${ICONS.camera}</span>` : "") +
-      (this._noteOf(item) ? `<span class="mb info" title="${esc(this._noteOf(item))}">i</span>` : "");
-    const mini = extras ? `<span class="mini-badges">${extras}</span>` : "";
+    const hasPhoto = scope !== "r" && this._hasPhoto(item);
+    const note = scope === "r" ? "" : this._noteOf(item);
+    const cam = hasPhoto ? `<span class="mb-cam" title="Foto hinterlegt">${ICONS.camera}</span>` : "";
+    const info = note ? `<span class="mb-info" title="${esc(note)}">i</span>` : "";
+    const mini = cam || info ? `<span class="mini-badges">${cam}${info}</span>` : "";
     if (this._config.layout === "list" && scope !== "r") {
       return `<button class="row${checked ? " checked" : ""}${this._isNew(item, scope + (checked ? "x" : ""))}" data-uid="${esc(item.uid)}" data-name="${esc(item.summary)}">
         <span class="ico">${iconHtml(item.summary, icons)}</span>
         <span class="txt"><span class="name">${esc(item.summary)}</span>${spec}</span>
         ${mini}${badge}<span class="circle">${ICONS.check}</span></button>`;
     }
-    return `<button class="tile${checked ? " checked" : ""}${this._isNew(item, scope + (checked ? "x" : ""))}" data-uid="${esc(item.uid)}" data-name="${esc(item.summary)}" title="${esc(item.summary)}">
-      ${badge}<span class="ico">${iconHtml(item.summary, icons)}</span>
+    return `<button class="tile${checked ? " checked" : ""}${badgeStore ? " has-store" : ""}${this._isNew(item, scope + (checked ? "x" : ""))}" data-uid="${esc(item.uid)}" data-name="${esc(item.summary)}" title="${esc(item.summary)}">
+      ${badge}${cam}${info}<span class="ico">${iconHtml(item.summary, icons)}</span>
       <span class="name">${esc(item.summary)}</span>${spec}
-      ${mini}<span class="tick">${ICONS.check}</span></button>`;
+      <span class="tick">${ICONS.check}</span></button>`;
   }
 
   _block(items, scope, badgeStore = null, checked = []) {
