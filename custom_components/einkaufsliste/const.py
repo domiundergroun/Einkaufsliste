@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "einkaufsliste"
-VERSION = "2.1.3"
+VERSION = "2.1.4"
 
 CONF_LIST_UUID = "list_uuid"
 CONF_LIST_NAME = "list_name"

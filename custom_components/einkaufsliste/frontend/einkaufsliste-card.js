@@ -4,7 +4,7 @@
  * mit Reitern für Geschäfte.
  * https://github.com/domiundergroun/Einkaufsliste
  */
-const CARD_VERSION = "2.1.3";
+const CARD_VERSION = "2.1.4";
 
 const ACCENTS = {
   bring: ["#ee524f", "#d63d3a"],
@@ -1284,8 +1284,8 @@ class EinkaufslisteCard extends HTMLElement {
             <label>Beschreibung (Menge, Marke …)</label><input id="ed-spec" placeholder="z. B. 2 Liter, Bio">
             <div class="ed-tools">
               <button type="button" class="tool-btn" id="ed-store-btn"><span class="st-logo"></span><span class="st-name">Geschäft</span></button>
-              <button type="button" class="tool-btn" id="ed-photo-btn">${ICONS.camera}<span>Foto hinzufügen</span></button>
-              <button type="button" class="tool-btn" id="ed-note-btn"><span class="i-dot">i</span><span>Notiz anlegen</span></button>
+              <button type="button" class="tool-btn" id="ed-photo-btn">${ICONS.camera}<span>Foto</span></button>
+              <button type="button" class="tool-btn" id="ed-note-btn"><span class="i-dot">i</span><span>Notiz</span></button>
               <input type="file" accept="image/*" id="ed-file" hidden>
             </div>
             <div class="ed-photo" hidden>
@@ -2125,7 +2125,7 @@ class EinkaufslisteCard extends HTMLElement {
         .then((r) => {
           if (this._editUid !== uid || this._edPhotoChange) return;
           if (r && r.data) { this._edPhoto = r.data; this._showEdPhoto(r.data); }
-          else { this._els.phText.textContent = "Foto nicht mehr vorhanden – tippe auf „Foto ändern“"; }
+          else { this._els.phText.textContent = "Foto nicht mehr vorhanden – tippe auf „Foto“"; }
           this._updateEdTools();
         })
         .catch(() => { this._els.phText.textContent = "Foto konnte nicht geladen werden"; });
@@ -2148,7 +2148,7 @@ class EinkaufslisteCard extends HTMLElement {
 
   _updateEdTools() {
     const hasPhoto = !this._els.edPhoto.hidden;
-    this._els.edPhotoBtn.querySelector("span").textContent = hasPhoto ? "Foto ändern" : "Foto hinzufügen";
+    this._els.edPhotoBtn.querySelector("span").textContent = "Foto";
     this._els.edPhotoBtn.classList.toggle("on", hasPhoto);
     const noteOpen = !this._els.edNoteWrap.hidden;
     this._els.edNoteBtn.hidden = noteOpen;
