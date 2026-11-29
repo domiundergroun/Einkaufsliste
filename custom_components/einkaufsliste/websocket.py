@@ -16,6 +16,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import BringAuthError, BringClient, BringError
 from .const import (
+    CATEGORIES,
+    CONF_CATEGORY_ORDER,
+    CONF_STORE_CATEGORIES,
+    DEFAULT_CATEGORY_ORDER,
     CONF_CUSTOM_STORES,
     CONF_LIST_NAME,
     CONF_LIST_UUID,
@@ -57,6 +61,13 @@ async def _fetch_lists(hass: HomeAssistant, email: str, password: str) -> list[d
     client = BringClient(async_get_clientsession(hass), email, password)
     await client.login()
     return await client.get_lists()
+
+
+def _category_order(order: list[str]) -> list[str]:
+    result = [c for c in order if c in CATEGORIES]
+    seen: set[str] = set()
+    result = [c for c in result if not (c in seen or seen.add(c))]
+    return result + [c for c in DEFAULT_CATEGORY_ORDER if c not in result]
 
 
 def _catalog() -> list[dict[str, Any]]:
@@ -125,6 +136,9 @@ async def ws_get_settings(hass: HomeAssistant, connection: websocket_api.ActiveC
             "ha_lists": other,
             "sync_targets": list(entry.options.get(CONF_SYNC_TARGETS, [])),
             "sync_enabled": bool(entry.options.get(CONF_SYNC_ENABLED, True)),
+            "category_catalog": [{"id": c, "name": n, "emoji": e} for c, (n, e) in CATEGORIES.items()],
+            "category_order": _category_order(entry.options.get(CONF_CATEGORY_ORDER, [])),
+            "store_categories": dict(entry.options.get(CONF_STORE_CATEGORIES) or {}),
         },
     )
 
@@ -210,6 +224,8 @@ async def ws_create_list(hass: HomeAssistant, connection: websocket_api.ActiveCo
         vol.Optional("scan_interval"): vol.All(vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=3600)),
         vol.Optional("sync_targets"): [str],
         vol.Optional("sync_enabled"): bool,
+        vol.Optional("category_order"): [str],
+        vol.Optional("store_categories"): dict,
     }
 )
 @websocket_api.require_admin
@@ -296,6 +312,21 @@ async def ws_save_settings(hass: HomeAssistant, connection: websocket_api.Active
     options[CONF_CUSTOM_STORES] = msg.get("custom_stores", "").strip()
     if "scan_interval" in msg:
         options[CONF_SCAN_INTERVAL] = msg["scan_interval"]
+    if "category_order" in msg:
+        options[CONF_CATEGORY_ORDER] = _category_order(msg["category_order"])
+    if "store_categories" in msg:
+        cleaned: dict[str, dict[str, Any]] = {}
+        for sid, cfg in msg["store_categories"].items():
+            if not isinstance(cfg, dict):
+                continue
+            order = cfg.get("order")
+            hidden = [c for c in (cfg.get("hidden") or []) if c in CATEGORIES]
+            entry_cfg: dict[str, Any] = {"hidden": hidden}
+            if order:
+                entry_cfg["order"] = _category_order(order)
+            if hidden or order:
+                cleaned[str(sid)] = entry_cfg
+        options[CONF_STORE_CATEGORIES] = cleaned
     if "sync_enabled" in msg:
         options[CONF_SYNC_ENABLED] = msg["sync_enabled"]
     if "sync_targets" in msg:

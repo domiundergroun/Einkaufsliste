@@ -76,6 +76,13 @@ Weitere Attribute für eigene Vorlagen: `artikel`, `artikel_mit_bild`, `heute_er
 
 Hinweis: Android aktualisiert Widgets standardmäßig nur alle 30 Minuten bei eingeschaltetem Bildschirm. Für sofortige Updates in den Android-Einstellungen unter *Benachrichtigungen → Benachrichtigungen lesen, beantworten & steuern* die Home-Assistant-App erlauben.
 
+## Bereiche im Geschäft
+Die Liste wird nach Bereichen sortiert – in der Reihenfolge, in der du durch den Laden gehst: Obst & Gemüse, Brot & Backwaren, Frischetheke, Kühlregal, Nährmittel & Konserven, Gewürze/Öl/Soßen, Kaffee/Tee/Frühstück, Süßwaren & Snacks, Getränke, Drogerie & Haushalt, Tiefkühltruhe, Sonstiges.
+- Über 1.300 Artikel werden automatisch einsortiert; angezeigt werden nur Bereiche mit offenen Artikeln, Erledigtes steht am Ende.
+- Falsch einsortiert? Lange auf den Artikel drücken → „Bereich im Geschäft“ wählen. Das wird für das nächste Mal gespeichert.
+- ⚙️ → **Bereiche**: Reihenfolge für alle Geschäfte festlegen; je Geschäft eine eigene Reihenfolge und Bereiche ausblenden (z. B. kein Obst bei dm).
+- In der Karte abschaltbar: „Nach Bereichen im Geschäft sortieren“.
+
 ## Geschäfte
 1. **Einstellungen → Geräte & Dienste → Einkaufsliste (Bring!) → Konfigurieren** → unter „Deine Geschäfte“ auswählen (eigene Geschäfte mit Komma getrennt ergänzen).
 2. In der Karte lange auf einen Artikel drücken → Geschäft wählen.

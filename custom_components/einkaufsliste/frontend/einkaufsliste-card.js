@@ -4,7 +4,7 @@
  * mit Reitern für Geschäfte.
  * https://github.com/domiundergroun/Einkaufsliste
  */
-const CARD_VERSION = "1.9.3";
+const CARD_VERSION = "2.0.0";
 
 const ACCENTS = {
   bring: ["#ee524f", "#d63d3a"],
@@ -194,6 +194,60 @@ const EMOJI_INDEX = (() => {
   return map;
 })();
 
+// Bereich im Geschäft je Katalog-Eintrag (gleiche Reihenfolge wie EMOJI_CATALOG) + Sonderfälle
+const ENTRY_CATEGORY = ["kuehlregal", "kuehlregal", "kuehlregal", "kuehlregal", "kuehlregal", "kuehlregal", "brot", "brot", "brot", "brot", "brot", "brot", "suesswaren", "brot", "brot", "brot", "suesswaren", "suesswaren", "suesswaren", "suesswaren", "gewuerze", "naehrmittel", "naehrmittel", "naehrmittel", "naehrmittel", "naehrmittel", "fruehstueck", "suesswaren", "naehrmittel", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "gewuerze", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "obst_gemuese", "naehrmittel", "obst_gemuese", "obst_gemuese", "tiefkuehl", "naehrmittel", "frischetheke", "frischetheke", "frischetheke", "frischetheke", "frischetheke", "frischetheke", "frischetheke", "frischetheke", "kuehlregal", "kuehlregal", "kuehlregal", "frischetheke", "kuehlregal", "sonstiges", "gewuerze", "gewuerze", "fruehstueck", "fruehstueck", "getraenke", "getraenke", "getraenke", "getraenke", "getraenke", "getraenke", "getraenke", "getraenke", "tiefkuehl", "tiefkuehl", "suesswaren", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "sonstiges", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "drogerie", "sonstiges", "getraenke", "suesswaren", "naehrmittel", "suesswaren", "suesswaren", "kuehlregal", "naehrmittel", "gewuerze", "suesswaren", "brot", "brot", "tiefkuehl", "sonstiges"];
+const CATEGORY_OVERRIDES = {"muesli": "fruehstueck", "cornflakes": "fruehstueck", "haferflocken": "fruehstueck", "porridge": "fruehstueck", "granola": "fruehstueck", "fruehstuecksflocken": "fruehstueck", "cerealien": "fruehstueck", "kakao": "fruehstueck", "kakaopulver": "fruehstueck", "nutella": "fruehstueck", "salzstangen": "suesswaren", "salzbrezeln": "suesswaren", "eiswaffeln": "suesswaren", "eishoernchen": "suesswaren", "rosinen": "naehrmittel", "kokosmilch": "naehrmittel", "kokosraspeln": "naehrmittel", "passierte tomaten": "naehrmittel", "tomatenmark": "naehrmittel", "dosentomaten": "naehrmittel", "stueckige tomaten": "naehrmittel", "getrocknete tomaten": "naehrmittel", "tomatensosse": "naehrmittel", "tomatensauce": "naehrmittel", "essiggurken": "naehrmittel", "gewuerzgurken": "naehrmittel", "cornichons": "naehrmittel", "kartoffelpueree": "naehrmittel", "thunfisch": "naehrmittel", "sardinen": "naehrmittel", "nori": "naehrmittel", "noriblaetter": "naehrmittel", "wasabi": "naehrmittel", "tahini": "naehrmittel", "dose": "naehrmittel", "dosen": "naehrmittel", "konserve": "naehrmittel", "konserven": "naehrmittel", "ravioli dose": "naehrmittel", "eintopf dose": "naehrmittel", "dosenmais": "naehrmittel", "dosenbohnen": "naehrmittel", "kidneybohnen dose": "naehrmittel", "oliven": "naehrmittel", "kapern": "naehrmittel", "h milch": "naehrmittel", "kokosoel": "gewuerze", "sambal": "gewuerze", "sriracha": "gewuerze", "tabasco": "gewuerze", "pesto": "gewuerze", "kraeuter der provence": "gewuerze", "salatdressing": "gewuerze", "dressing": "gewuerze", "zitronensaft": "gewuerze", "limettensaft": "gewuerze", "tofu": "kuehlregal", "tempeh": "kuehlregal", "pizzateig": "kuehlregal", "flammkuchenteig": "kuehlregal", "tzatziki": "kuehlregal", "raeucherlachs": "kuehlregal", "kartoffelsalat": "kuehlregal", "milchreis": "kuehlregal", "aufbackbroetchen": "kuehlregal", "guacamole": "kuehlregal", "fischstaebchen": "tiefkuehl", "pommes": "tiefkuehl", "pommes frites": "tiefkuehl", "kroketten": "tiefkuehl", "roesti": "tiefkuehl", "chicken nuggets": "tiefkuehl", "nuggets": "tiefkuehl", "tiefkuehlgericht": "tiefkuehl", "tiefkuehlpizza": "tiefkuehl", "backfisch": "tiefkuehl", "kartoffelpuffer": "tiefkuehl", "burgerbroetchen": "brot", "toast": "brot", "toastbrot": "brot", "sandwichtoast": "brot", "gruene bohnen": "obst_gemuese"};
+const CATEGORY_INDEX = (() => {
+  const map = new Map();
+  EMOJI_CATALOG.forEach(([, words], i) => {
+    for (const w of words.split(",")) {
+      const k = foldKey(w);
+      if (k && !map.has(k)) map.set(k, ENTRY_CATEGORY[i]);
+    }
+  });
+  for (const [k, c] of Object.entries(CATEGORY_OVERRIDES)) map.set(k, c);
+  return map;
+})();
+const categoryCache = new Map();
+
+/** Bereich eines Artikels erraten – gleiche Logik wie bei den Bildern. */
+function categoryFor(name) {
+  const k = foldKey(name);
+  if (categoryCache.has(k)) return categoryCache.get(k);
+  let result = CATEGORY_INDEX.get(k) || null;
+  if (!result) {
+    const words = k.split(" ").filter(Boolean);
+    for (const w of words) {
+      if (CATEGORY_INDEX.has(w)) { result = CATEGORY_INDEX.get(w); break; }
+    }
+    if (!result) {
+      let best = "";
+      for (const key of CATEGORY_INDEX.keys()) {
+        if (key.length < 4 || key.length <= best.length) continue;
+        if (k.endsWith(key) || words.some((w) => w.endsWith(key))) best = key;
+      }
+      if (!best) {
+        for (const key of CATEGORY_INDEX.keys()) {
+          if (key.length >= 5 && key.length > best.length && k.includes(key)) best = key;
+        }
+      }
+      if (best) result = CATEGORY_INDEX.get(best);
+      else if (/tee$/.test(words[words.length - 1] || "")) result = "fruehstueck";
+    }
+  }
+  result = result || "sonstiges";
+  categoryCache.set(k, result);
+  return result;
+}
+
+const DEFAULT_CATEGORIES = [
+  { id: "obst_gemuese", name: "Obst & Gemüse", emoji: "🥦" }, { id: "brot", name: "Brot & Backwaren", emoji: "🥖" },
+  { id: "frischetheke", name: "Frischetheke", emoji: "🥩" }, { id: "kuehlregal", name: "Kühlregal", emoji: "🥛" },
+  { id: "naehrmittel", name: "Nährmittel & Konserven", emoji: "🥫" }, { id: "gewuerze", name: "Gewürze, Öl & Soßen", emoji: "🧂" },
+  { id: "fruehstueck", name: "Kaffee, Tee & Frühstück", emoji: "☕" }, { id: "suesswaren", name: "Süßwaren & Snacks", emoji: "🍫" },
+  { id: "getraenke", name: "Getränke", emoji: "🥤" }, { id: "drogerie", name: "Drogerie & Haushalt", emoji: "🧴" },
+  { id: "tiefkuehl", name: "Tiefkühltruhe", emoji: "🧊" }, { id: "sonstiges", name: "Sonstiges", emoji: "🛒" },
+];
 const emojiCache = new Map();
 
 function emojiFor(name) {
@@ -700,6 +754,32 @@ form.add input::placeholder { color: var(--secondary-text-color); opacity: .8; }
   background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn-row .sp-btn { margin-left: 0; }
+/* Bereiche in der Liste */
+.cat-head { margin: 14px 2px 8px; gap: 8px; text-transform: none; letter-spacing: 0; font-size: .92rem; color: var(--primary-text-color); }
+.items > .cat-head:first-child { margin-top: 2px; }
+.cat-ico { font-size: 18px; line-height: 1; }
+.cat-n { font-size: .72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--acc) 12%, transparent); color: var(--acc); }
+.done-head { color: var(--secondary-text-color); }
+.done-head .cat-n { background: var(--secondary-background-color); color: var(--secondary-text-color); }
+/* Bearbeiten als Dialog (passt auch bei kurzen Karten) */
+.sheet { position: fixed; inset: 0; z-index: 20; align-items: center; padding: 16px; }
+.sheet .panel { max-width: 480px; border-radius: 24px; max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; }
+.cat-pick button { font-size: .8rem; }
+/* Einstellungen: Bereiche */
+.sw-row.mini { padding: 8px 12px; margin-bottom: 8px; }
+.cr-list { display: flex; flex-direction: column; gap: 4px; }
+.cr { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-radius: 12px;
+  border: 1.5px solid var(--divider-color); background: var(--ha-card-background, var(--card-background-color, #fff)); }
+.cr.off { opacity: .5; }
+.cr.off .cr-name { text-decoration: line-through; }
+.cr-n { width: 18px; font-size: .75rem; color: var(--secondary-text-color); text-align: right; flex: none; }
+.cr-ico { font-size: 18px; flex: none; }
+.cr-name { flex: 1; min-width: 0; font-size: .88rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.cr-btn { width: 30px; height: 32px; border-radius: 10px; border: 0; cursor: pointer; font: inherit; font-size: .85rem; flex: none;
+  background: var(--secondary-background-color); color: var(--primary-text-color); }
+.cr-btn:disabled { opacity: .25; cursor: default; }
+.cr-btn.eye { background: transparent; font-size: 1rem; }
 `;
 
 class EinkaufslisteCard extends HTMLElement {
@@ -711,6 +791,7 @@ class EinkaufslisteCard extends HTMLElement {
     this._pending = new Map(); // uid -> {status, ts}
     this._assignOverride = new Map(); // key -> {store, ts}
     this._localChecked = new Map(); // uid -> ts (abgehakt, bevor HA es bestätigt)
+    this._catOverride = new Map(); // key -> {cat, ts}
     this._recentOpen = false;
     this._tab = "";
     this._unsub = null;
@@ -756,6 +837,7 @@ class EinkaufslisteCard extends HTMLElement {
           ],
         },
         { name: "show_tabs", selector: { boolean: {} } },
+        { name: "group_by_category", selector: { boolean: {} } },
         { name: "show_recent", selector: { boolean: {} } },
         { name: "show_icons", selector: { boolean: {} } },
       ],
@@ -768,6 +850,7 @@ class EinkaufslisteCard extends HTMLElement {
           sort: "Sortierung",
           recent_limit: "Anzahl „Zuletzt gekauft“",
           show_tabs: "Reiter für Geschäfte anzeigen",
+          group_by_category: "Nach Bereichen im Geschäft sortieren",
           show_recent: "„Zuletzt gekauft“ anzeigen",
           show_icons: "Bring-Bilder statt Emojis verwenden",
         })[s.name],
@@ -779,6 +862,7 @@ class EinkaufslisteCard extends HTMLElement {
     const old = this._config;
     this._config = {
       layout: "grid", accent: "bring", sort: "bring", show_recent: true, show_icons: false, show_tabs: true,
+      group_by_category: true,
       recent_limit: 24, ...config,
     };
     if (old && old.entity !== this._config.entity) this._unsubscribe();
@@ -851,6 +935,37 @@ class EinkaufslisteCard extends HTMLElement {
 
   _storeById(id) {
     return id ? this._stores.find((s) => s.id === id) || null : null;
+  }
+
+  get _catSettings() {
+    const cs = this._attrs.category_settings || {};
+    const catalog = Array.isArray(cs.catalog) && cs.catalog.length ? cs.catalog : DEFAULT_CATEGORIES;
+    return { catalog, order: cs.order || catalog.map((c) => c.id), stores: cs.stores || {} };
+  }
+
+  _catInfo(id) {
+    return this._catSettings.catalog.find((c) => c.id === id) || { id, name: id, emoji: "🛒" };
+  }
+
+  /** Bereich eines Artikels: gespeicherte Korrektur, sonst automatisch erkannt. */
+  _catOf(item) {
+    const key = item.summary.trim().toLowerCase();
+    const o = this._catOverride.get(key);
+    const server = (this._attrs.categories || {})[key] || null;
+    if (o) {
+      if ((o.cat || null) === server || Date.now() - o.ts > 10000) this._catOverride.delete(key);
+      else return o.cat || categoryFor(item.summary);
+    }
+    return server || categoryFor(item.summary);
+  }
+
+  /** Reihenfolge und ausgeblendete Bereiche für den aktuellen Reiter. */
+  _catLayout(storeId) {
+    const cs = this._catSettings;
+    const st = storeId ? cs.stores[storeId] : null;
+    const order = (st && st.order && st.order.length ? st.order : cs.order).slice();
+    for (const c of cs.catalog) if (!order.includes(c.id)) order.push(c.id);
+    return { order, hidden: new Set((st && st.hidden) || []) };
   }
 
   _storeIdOf(item) {
@@ -1025,6 +1140,7 @@ class EinkaufslisteCard extends HTMLElement {
             <label>Name</label><input id="ed-name">
             <label>Beschreibung (Menge, Marke …)</label><input id="ed-spec" placeholder="z. B. 2 Liter, Bio">
             <label>Geschäft</label><div class="store-pick"></div>
+            <label>Bereich im Geschäft</label><div class="store-pick cat-pick"></div>
             <div class="actions">
               <button class="btn-del" type="button">Löschen</button>
               <button class="btn-cancel" type="button">Abbrechen</button>
@@ -1057,7 +1173,7 @@ class EinkaufslisteCard extends HTMLElement {
     this._els = {
       title: $(".title"), sub: $(".sub"), items: $(".items"), recentWrap: $(".recent-wrap"), recent: $(".recent"),
       cnt: $(".cnt"), input: $("#input"), suggest: $(".suggest"), err: $(".err-slot"), sheet: $(".sheet"),
-      edName: $("#ed-name"), edSpec: $("#ed-spec"), refresh: $("#refresh"), tabs: $(".tabs"), pick: $(".store-pick"),
+      edName: $("#ed-name"), edSpec: $("#ed-spec"), catPick: $(".cat-pick"), refresh: $("#refresh"), tabs: $(".tabs"), pick: $(".store-pick"),
     };
 
     $("form.add").addEventListener("submit", (ev) => {
@@ -1182,6 +1298,12 @@ class EinkaufslisteCard extends HTMLElement {
       this._renderItems();
     });
     $(".btn-save").addEventListener("click", () => this._saveEditor());
+    this._els.catPick.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[data-cat]");
+      if (!b) return;
+      this._editCat = b.dataset.cat;
+      for (const x of this._els.catPick.querySelectorAll("button")) x.classList.toggle("sel", x === b);
+    });
     this._els.pick.addEventListener("click", (ev) => {
       const b = ev.target.closest("button[data-store]");
       if (!b) return;
@@ -1223,6 +1345,11 @@ class EinkaufslisteCard extends HTMLElement {
         if (this._set.stores.has(id)) this._set.stores.delete(id); else this._set.stores.add(id);
         chip.classList.toggle("on", this._set.stores.has(id));
         this._els.spBody.querySelector(".sel-count").textContent = this._set.stores.size;
+        return;
+      }
+      const cact = ev.target.closest("[data-cact]");
+      if (cact) {
+        if (!cact.disabled) this._catAction(cact.dataset.cact, cact.dataset.scope || "", cact.dataset.cat);
         return;
       }
       const act = ev.target.closest("[data-act]");
@@ -1280,6 +1407,9 @@ class EinkaufslisteCard extends HTMLElement {
         alexa_configured: !!r.alexa_configured, alexa_lists: r.alexa_lists || [], ha_lists: r.ha_lists || [],
         sync: new Set(r.sync_targets || []),
         sync_enabled: r.sync_enabled !== false,
+        cat_catalog: r.category_catalog || DEFAULT_CATEGORIES,
+        cat_order: (r.category_order && r.category_order.length ? r.category_order : DEFAULT_CATEGORIES.map((c) => c.id)).slice(),
+        store_cats: JSON.parse(JSON.stringify(r.store_categories || {})),
       };
       this._set.kochbuch = await this._loadKochbuchLink();
       this._renderSettings();
@@ -1288,7 +1418,7 @@ class EinkaufslisteCard extends HTMLElement {
       const admin = e && (e.code === "unauthorized" || /unauthor/i.test(e.message || ""));
       this._els.spBody.innerHTML = `<div class="error">${admin
         ? "Nur Administratoren können die Einstellungen ändern."
-        : esc(e?.message || "Einstellungen konnten nicht geladen werden. Ist die Integration auf Version 1.9.0 aktualisiert und Home Assistant neu gestartet?")}</div>`;
+        : esc(e?.message || "Einstellungen konnten nicht geladen werden. Ist die Integration auf Version 2.0.0 aktualisiert und Home Assistant neu gestartet?")}</div>`;
     }
   }
 
@@ -1332,6 +1462,7 @@ class EinkaufslisteCard extends HTMLElement {
           <input id="sp-custom" class="sp-input" placeholder="z. B. Hofladen Meier, Bioladen" value="${esc(st.custom_stores)}">
         </div>
       </details>
+      ${this._catAccHtml()}
       <details class="acc">
         <summary><span class="acc-ico">📝</span><span class="acc-t">Listen</span>
           <span class="acc-sub list-sum">${esc(this._listsSummary())}</span><span class="acc-chev">${ICONS.chevron}</span></summary>
@@ -1375,6 +1506,109 @@ class EinkaufslisteCard extends HTMLElement {
         </div>
       </details>${this._kochbuchHtml()}`;
     this._markSelection();
+  }
+
+  // ---- Bereiche: Reihenfolge global und je Geschäft ---------------------------
+  _catStores() {
+    const st = this._set;
+    const list = [...this._stores];
+    for (const c of st.catalog) {
+      if (st.stores.has(c.id) && !list.some((x) => x.id === c.id)) list.push(c);
+    }
+    return list;
+  }
+
+  _catCfg(scope) {
+    const st = this._set;
+    if (!scope) return { own: true, order: st.cat_order, hidden: [] };
+    const cfg = st.store_cats[scope] || {};
+    const own = !!(cfg.order && cfg.order.length);
+    return { own, order: own ? cfg.order : st.cat_order, hidden: cfg.hidden || [] };
+  }
+
+  _catSummary(scope) {
+    const c = this._catCfg(scope);
+    const parts = [c.own && scope ? "eigene Reihenfolge" : scope ? "Standard" : ""];
+    if (c.hidden.length) parts.push(`${c.hidden.length} ausgeblendet`);
+    return parts.filter(Boolean).join(" · ");
+  }
+
+  _catRowsHtml(scope) {
+    const st = this._set;
+    const c = this._catCfg(scope);
+    const info = (id) => st.cat_catalog.find((x) => x.id === id) || { id, name: id, emoji: "🛒" };
+    const order = c.order.concat(st.cat_catalog.map((x) => x.id).filter((id) => !c.order.includes(id)));
+    const canMove = !scope || c.own;
+    const own = scope ? `<div class="sw-row mini"><span class="sw-t"><b>Eigene Reihenfolge</b>
+        <small>${c.own ? "Nur für dieses Geschäft" : "Aus: wie „Alle Geschäfte“"}</small></span>
+        <button type="button" class="switch ${c.own ? "on" : ""}" data-cact="own" data-scope="${esc(scope)}"><span></span></button></div>` : "";
+    const rows = order.map((id, i) => {
+      const x = info(id);
+      const off = c.hidden.includes(id);
+      return `<div class="cr ${off ? "off" : ""}">
+        <span class="cr-n">${i + 1}</span><span class="cr-ico">${esc(x.emoji)}</span><span class="cr-name">${esc(x.name)}</span>
+        ${scope ? `<button type="button" class="cr-btn eye" data-cact="hide" data-scope="${esc(scope)}" data-cat="${esc(id)}"
+          title="${off ? "Einblenden" : "In diesem Geschäft ausblenden"}">${off ? "🚫" : "👁️"}</button>` : ""}
+        <button type="button" class="cr-btn" data-cact="up" data-scope="${esc(scope)}" data-cat="${esc(id)}" ${canMove && i > 0 ? "" : "disabled"}>▲</button>
+        <button type="button" class="cr-btn" data-cact="down" data-scope="${esc(scope)}" data-cat="${esc(id)}" ${canMove && i < order.length - 1 ? "" : "disabled"}>▼</button>
+      </div>`;
+    }).join("");
+    return own + `<div class="cr-list">${rows}</div>`;
+  }
+
+  _catAccHtml() {
+    const stores = this._catStores();
+    const storeSubs = stores.map((s) => `<details class="acc sub" data-cscope="${esc(s.id)}">
+        <summary><span class="acc-ico">${storeLogo(s)}</span><span class="acc-t">${esc(s.name)}</span>
+          <span class="acc-sub cat-sum">${esc(this._catSummary(s.id))}</span><span class="acc-chev">${ICONS.chevron}</span></summary>
+        <div class="acc-body cat-rows">${this._catRowsHtml(s.id)}</div></details>`).join("");
+    return `<details class="acc">
+        <summary><span class="acc-ico">🗂️</span><span class="acc-t">Bereiche</span>
+          <span class="acc-sub">Reihenfolge im Geschäft</span><span class="acc-chev">${ICONS.chevron}</span></summary>
+        <div class="acc-body">
+          <p class="sp-hint">Die Liste wird nach diesen Bereichen sortiert – in der Reihenfolge, in der du durch den Laden gehst.
+            Angezeigt werden nur Bereiche mit offenen Artikeln. Einen falsch einsortierten Artikel änderst du durch langes Drücken.</p>
+          <details class="acc sub" data-cscope="">
+            <summary><span class="acc-ico">🛒</span><span class="acc-t">Alle Geschäfte</span>
+              <span class="acc-sub">Standard</span><span class="acc-chev">${ICONS.chevron}</span></summary>
+            <div class="acc-body cat-rows">${this._catRowsHtml("")}</div></details>
+          ${stores.length ? `<p class="sp-hint" style="margin:12px 0 6px">Abweichend für einzelne Geschäfte (z. B. Bereiche ausblenden, die es dort nicht gibt):</p>${storeSubs}`
+            : `<p class="sp-hint" style="margin-top:12px">Wähle oben unter „Deine Geschäfte“ Geschäfte aus, um sie hier einzeln einzustellen.</p>`}
+        </div></details>`;
+  }
+
+  _catAction(act, scope, cat) {
+    const st = this._set;
+    if (act === "own") {
+      const cfg = st.store_cats[scope] || (st.store_cats[scope] = { hidden: [] });
+      cfg.order = cfg.order && cfg.order.length ? null : st.cat_order.slice();
+    } else if (act === "hide") {
+      const cfg = st.store_cats[scope] || (st.store_cats[scope] = { hidden: [] });
+      cfg.hidden = cfg.hidden || [];
+      cfg.hidden = cfg.hidden.includes(cat) ? cfg.hidden.filter((c) => c !== cat) : cfg.hidden.concat(cat);
+    } else {
+      const c = this._catCfg(scope);
+      const order = c.order.concat(st.cat_catalog.map((x) => x.id).filter((id) => !c.order.includes(id)));
+      const i = order.indexOf(cat);
+      const j = act === "up" ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= order.length) return;
+      [order[i], order[j]] = [order[j], order[i]];
+      if (scope) st.store_cats[scope].order = order;
+      else st.cat_order = order;
+    }
+    // Nur den betroffenen Bereich neu zeichnen (aufgeklappte Abschnitte bleiben offen)
+    const det = this._els.spBody.querySelector(`details[data-cscope="${CSS.escape(scope)}"]`);
+    if (det) {
+      det.querySelector(".cat-rows").innerHTML = this._catRowsHtml(scope);
+      const sum = det.querySelector(".cat-sum");
+      if (sum) sum.textContent = this._catSummary(scope);
+    }
+    if (!scope) {
+      for (const d of this._els.spBody.querySelectorAll("details[data-cscope]")) {
+        const sc = d.dataset.cscope;
+        if (sc && !this._catCfg(sc).own) d.querySelector(".cat-rows").innerHTML = this._catRowsHtml(sc);
+      }
+    }
   }
 
   // ---- Listen: Hauptliste + Synchronisierung -------------------------------
@@ -1576,6 +1810,10 @@ class EinkaufslisteCard extends HTMLElement {
     if (main.startsWith("bring:")) { msg.source = "bring"; msg.list_uuid = main.slice(6); }
     else { msg.source = "entity"; msg.target_entity = main; }
     msg.sync_enabled = this._set.sync_enabled;
+    msg.category_order = this._set.cat_order;
+    msg.store_categories = Object.fromEntries(Object.entries(this._set.store_cats).map(([sid, c]) => [
+      sid, { order: c.order && c.order.length ? c.order : null, hidden: c.hidden || [] },
+    ]));
     msg.sync_targets = this._activeSync();
     if (!msg.email) delete msg.email;
     this._els.spSave.disabled = true;
@@ -1624,6 +1862,10 @@ class EinkaufslisteCard extends HTMLElement {
          ...stores.map((s) => `<button type="button" data-store="${esc(s.id)}" class="${this._editStore === s.id ? "sel" : ""}">
             ${storeLogo(s)}${esc(s.name)}</button>`)].join("")
       : `<div class="store-empty">Wähle deine Geschäfte unter <b>Einstellungen → Geräte &amp; Dienste → Einkaufsliste → Konfigurieren</b>.</div>`;
+    this._editCat = this._catOf(item);
+    this._editCatOrig = this._editCat;
+    this._els.catPick.innerHTML = this._catSettings.catalog.map((c) => `<button type="button" data-cat="${esc(c.id)}"
+      class="${this._editCat === c.id ? "sel" : ""}"><span class="slogo semoji">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join("");
     this._els.sheet.hidden = false;
   }
 
@@ -1646,6 +1888,13 @@ class EinkaufslisteCard extends HTMLElement {
     item.description = spec;
     this._call("update_item", data);
     if (storeChanged) this._assign(name, this._editStore);
+    if (this._editCat !== this._editCatOrig) {
+      const key = name.trim().toLowerCase();
+      // Entspricht die Wahl der automatischen Erkennung, wird die Korrektur wieder entfernt
+      const cat = this._editCat === categoryFor(name) ? "" : this._editCat;
+      this._catOverride.set(key, { cat: cat || null, ts: Date.now() });
+      this._call("set_category", { item: name, category: cat }, "einkaufsliste");
+    }
     this._closeEditor();
     this._renderItems();
   }
@@ -1740,6 +1989,9 @@ class EinkaufslisteCard extends HTMLElement {
       checked.map((i) => [i.uid, i.summary, i.description, useTabs ? this._storeIdOf(i) : null]),
       this._recent().map((i) => [i.uid, i.summary]),
       storeTabs.map((s) => s.id),
+      this._config.group_by_category !== false
+        ? [open.concat(checked).map((i) => this._catOf(i)), this._attrs.category_settings || null]
+        : null,
     ]);
     if (sig === this._sig) return;
     this._sig = sig;
@@ -1773,6 +2025,43 @@ class EinkaufslisteCard extends HTMLElement {
     } else if (open.length === 0 && checked.length === 0) {
       els.items.innerHTML = `<div class="empty">${ICONS.party}<div class="big">Alles eingekauft!</div>
         <div>Füge oben etwas hinzu oder tippe unten auf einen Artikel.</div></div>`;
+    } else if (this._config.group_by_category !== false) {
+      // Nach Bereichen im Geschäft sortiert
+      const store = this._tab ? this._storeById(this._tab) : null;
+      const layout = this._catLayout(this._tab);
+      let items = general, done = generalDone;
+      const own = new Set();
+      if (store) {
+        const mine = byStore.get(this._tab) || [];
+        const mineDone = byStoreDone.get(this._tab) || [];
+        mine.concat(mineDone).forEach((i) => own.add(i.uid));
+        // Allgemeine Artikel aus Bereichen, die es in diesem Geschäft nicht gibt, ausblenden
+        const visible = (i) => !layout.hidden.has(this._catOf(i));
+        items = mine.concat(general.filter(visible));
+        done = mineDone.concat(generalDone.filter(visible));
+      }
+      const badge = (i) => (store && own.has(i.uid) ? store : null);
+      const cls = this._config.layout === "list" ? "list" : "grid";
+      let html = "";
+      for (const cid of layout.order) {
+        const group = items.filter((i) => this._catOf(i) === cid);
+        if (!group.length) continue;
+        const info = this._catInfo(cid);
+        html += `<div class="section cat-head"><span class="cat-ico">${esc(info.emoji)}</span>${esc(info.name)}<span class="cat-n">${group.length}</span></div>
+          <div class="${cls}">${group.map((i) => this._tile(i, "c", badge(i))).join("")}</div>`;
+      }
+      if (!items.length) {
+        html += `<div class="empty small">${ICONS.party}<div class="big">Alles erledigt!</div></div>`;
+      }
+      if (done.length) {
+        html += `<div class="section cat-head done-head"><span class="cat-ico">✔️</span>Erledigt<span class="cat-n">${done.length}</span></div>
+          <div class="${cls}">${done.map((i) => this._tile(i, "c", badge(i), true)).join("")}</div>`;
+      }
+      if (!store) {
+        const others = open.length - general.length;
+        if (others) html += `<div class="hint">+ ${others} Artikel in den Geschäfts-Reitern</div>`;
+      }
+      els.items.innerHTML = html;
     } else if (this._tab) {
       const store = this._storeById(this._tab);
       const own = byStore.get(this._tab) || [];

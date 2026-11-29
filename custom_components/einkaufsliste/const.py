@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "einkaufsliste"
-VERSION = "1.9.3"
+VERSION = "2.0.0"
 
 CONF_LIST_UUID = "list_uuid"
 CONF_LIST_NAME = "list_name"
@@ -14,6 +14,25 @@ CONF_SOURCE = "source"
 CONF_TARGET_ENTITY = "target_entity"
 CONF_SYNC_TARGETS = "sync_targets"
 CONF_SYNC_ENABLED = "sync_enabled"
+CONF_CATEGORY_ORDER = "category_order"
+CONF_STORE_CATEGORIES = "store_categories"
+
+# Bereiche im Geschäft: id → (Name, Emoji). Reihenfolge = Standard-Laufweg.
+CATEGORIES: dict[str, tuple[str, str]] = {
+    "obst_gemuese": ("Obst & Gemüse", "🥦"),
+    "brot": ("Brot & Backwaren", "🥖"),
+    "frischetheke": ("Frischetheke", "🥩"),
+    "kuehlregal": ("Kühlregal", "🥛"),
+    "naehrmittel": ("Nährmittel & Konserven", "🥫"),
+    "gewuerze": ("Gewürze, Öl & Soßen", "🧂"),
+    "fruehstueck": ("Kaffee, Tee & Frühstück", "☕"),
+    "suesswaren": ("Süßwaren & Snacks", "🍫"),
+    "getraenke": ("Getränke", "🥤"),
+    "drogerie": ("Drogerie & Haushalt", "🧴"),
+    "tiefkuehl": ("Tiefkühltruhe", "🧊"),
+    "sonstiges": ("Sonstiges", "🛒"),
+}
+DEFAULT_CATEGORY_ORDER = list(CATEGORIES)
 
 SOURCE_BRING = "bring"
 SOURCE_ENTITY = "entity"

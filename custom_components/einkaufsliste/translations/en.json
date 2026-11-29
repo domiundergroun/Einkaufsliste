@@ -89,6 +89,20 @@
           "description": "Store ID, e.g. aldi_sued"
         }
       }
+    },
+    "set_category": {
+      "name": "Set aisle",
+      "description": "Sets the store aisle of an item (empty = automatic).",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "Item name or UID"
+        },
+        "category": {
+          "name": "Aisle",
+          "description": "e.g. obst_gemuese, kuehlregal"
+        }
+      }
     }
   }
 }

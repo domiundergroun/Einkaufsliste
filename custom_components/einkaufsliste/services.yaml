@@ -14,3 +14,19 @@ set_store:
       example: aldi_sued
       selector:
         text:
+set_category:
+  target:
+    entity:
+      integration: einkaufsliste
+      domain: todo
+  fields:
+    item:
+      required: true
+      example: Gouda
+      selector:
+        text:
+    category:
+      required: false
+      example: kuehlregal
+      selector:
+        text:

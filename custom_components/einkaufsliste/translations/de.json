@@ -89,6 +89,20 @@
           "description": "ID des Geschäfts, z. B. aldi_sued"
         }
       }
+    },
+    "set_category": {
+      "name": "Bereich festlegen",
+      "description": "Legt fest, in welchem Bereich des Geschäfts ein Artikel liegt (leer = automatisch).",
+      "fields": {
+        "item": {
+          "name": "Artikel",
+          "description": "Name oder UID des Artikels"
+        },
+        "category": {
+          "name": "Bereich",
+          "description": "z. B. obst_gemuese, kuehlregal, getraenke"
+        }
+      }
     }
   }
 }

@@ -21,7 +21,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import BringItem
-from .const import CONF_LIST_NAME, CONF_SOURCE, CONF_TARGET_ENTITY, DOMAIN, SOURCE_BRING, VERSION
+from .const import CATEGORIES, CONF_LIST_NAME, CONF_SOURCE, CONF_TARGET_ENTITY, DOMAIN, SOURCE_BRING, VERSION
 from .coordinator import EinkaufslisteCoordinator
 
 
@@ -32,6 +32,11 @@ async def async_setup_entry(hass: HomeAssistant, entry, async_add_entities: AddE
         "set_store",
         {vol.Required("item"): cv.string, vol.Optional("store", default=""): vol.Any(None, cv.string)},
         "async_set_store",
+    )
+    platform.async_register_entity_service(
+        "set_category",
+        {vol.Required("item"): cv.string, vol.Optional("category", default=""): vol.Any(None, cv.string)},
+        "async_set_category",
     )
 
 
@@ -108,6 +113,8 @@ class EinkaufslisteTodo(CoordinatorEntity[EinkaufslisteCoordinator], TodoListEnt
             "anzahl": len(self.coordinator.data.purchase) if self.coordinator.data else 0,
             "artikel": [i.name for i in (self.coordinator.data.purchase if self.coordinator.data else [])][:30],
             **self._sync_attrs(),
+            "categories": dict(self.coordinator.categories),
+            "category_settings": self.coordinator.category_settings,
         }
 
     def _sync_attrs(self) -> dict[str, Any]:
@@ -128,6 +135,14 @@ class EinkaufslisteTodo(CoordinatorEntity[EinkaufslisteCoordinator], TodoListEnt
         current, _ = self._find(item)
         name = current.name if current else item
         await self.coordinator.async_set_store(name, store or None)
+
+    async def async_set_category(self, item: str, category: str | None = "") -> None:
+        """Bereich eines Artikels (per Name oder UID) festlegen; leer = automatisch."""
+        if category and category not in CATEGORIES:
+            raise HomeAssistantError(f"Unbekannter Bereich: {category}")
+        current, _ = self._find(item)
+        name = current.name if current else item
+        await self.coordinator.async_set_category(name, category or None)
 
     # ---------------------------------------------------------------- helpers
     def _find(self, uid: str) -> tuple[BringItem | None, bool]:

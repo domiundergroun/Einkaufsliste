@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from typing import Any
 import time
 from datetime import timedelta
 
@@ -15,7 +16,11 @@ from homeassistant.util import dt as dt_util, slugify
 from .api import BringListData
 from .backends import ListBackend
 from .const import (
+    CATEGORIES,
+    CONF_CATEGORY_ORDER,
     CONF_CUSTOM_STORES,
+    CONF_STORE_CATEGORIES,
+    DEFAULT_CATEGORY_ORDER,
     CONF_SCAN_INTERVAL,
     CONF_STORES,
     DEFAULT_SCAN_INTERVAL,
@@ -53,13 +58,16 @@ class EinkaufslisteCoordinator(DataUpdateCoordinator[BringListData]):
     async def async_load_assignments(self) -> None:
         data = await self._store.async_load() or {}
         self.assignments = dict(data.get("assignments", {}))
+        self.categories = dict(data.get("categories", {}))
         midnight = dt_util.start_of_local_day().timestamp()
         self.checked = {
             uid: float(ts) for uid, ts in (data.get("checked") or {}).items() if float(ts) >= midnight
         }
 
     async def _async_save(self) -> None:
-        await self._store.async_save({"assignments": self.assignments, "checked": self.checked})
+        await self._store.async_save(
+            {"assignments": self.assignments, "checked": self.checked, "categories": self.categories}
+        )
 
     async def async_midnight(self) -> None:
         """Um 0 Uhr: abgehakte Artikel endgültig ausblenden."""
@@ -77,11 +85,45 @@ class EinkaufslisteCoordinator(DataUpdateCoordinator[BringListData]):
         await self._async_save()
         self.async_update_listeners()
 
+    async def async_set_category(self, name: str, category: str | None) -> None:
+        """Bereich für einen Artikel merken (leer = automatisch)."""
+        key = self.item_key(name)
+        if category:
+            self.categories[key] = category
+        else:
+            self.categories.pop(key, None)
+        await self._async_save()
+        self.async_update_listeners()
+
     async def async_rename_assignment(self, old: str, new: str) -> None:
         old_key, new_key = self.item_key(old), self.item_key(new)
-        if old_key in self.assignments and old_key != new_key:
-            self.assignments[new_key] = self.assignments.pop(old_key)
+        changed = False
+        for table in (self.assignments, self.categories):
+            if old_key in table and old_key != new_key:
+                table[new_key] = table.pop(old_key)
+                changed = True
+        if changed:
             await self._async_save()
+
+    @property
+    def category_settings(self) -> dict[str, Any]:
+        """Bereiche, Standard-Reihenfolge und Einstellungen je Geschäft für die Karte."""
+        order = [c for c in self.entry.options.get(CONF_CATEGORY_ORDER, []) if c in CATEGORIES]
+        order += [c for c in DEFAULT_CATEGORY_ORDER if c not in order]
+        stores: dict[str, dict[str, Any]] = {}
+        for sid, cfg in (self.entry.options.get(CONF_STORE_CATEGORIES) or {}).items():
+            own = [c for c in (cfg.get("order") or []) if c in CATEGORIES]
+            if own:
+                own += [c for c in order if c not in own]
+            stores[sid] = {
+                "order": own or None,
+                "hidden": [c for c in (cfg.get("hidden") or []) if c in CATEGORIES],
+            }
+        return {
+            "catalog": [{"id": cid, "name": n, "emoji": e} for cid, (n, e) in CATEGORIES.items()],
+            "order": order,
+            "stores": stores,
+        }
 
     @property
     def stores(self) -> list[dict[str, str | None]]:
