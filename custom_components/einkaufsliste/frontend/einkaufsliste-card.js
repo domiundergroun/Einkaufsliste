@@ -4,7 +4,7 @@
  * mit Reitern für Geschäfte.
  * https://github.com/domiundergroun/Einkaufsliste
  */
-const CARD_VERSION = "2.1.2";
+const CARD_VERSION = "2.1.3";
 
 const ACCENTS = {
   bring: ["#ee524f", "#d63d3a"],
@@ -1297,7 +1297,6 @@ class EinkaufslisteCard extends HTMLElement {
               <label>Notiz</label>
               <textarea id="ed-note" rows="3" placeholder="z. B. die rote Packung, nicht die Light-Version"></textarea>
             </div>
-            <p class="ed-info">📷 Foto und Notiz verschwinden automatisch, sobald der Artikel nicht mehr auf der Liste steht.</p>
             <div class="actions">
               <button class="btn-del" type="button">Löschen</button>
               <button class="btn-cancel" type="button">Abbrechen</button>
