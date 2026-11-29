@@ -114,6 +114,8 @@ class EinkaufslisteTodo(CoordinatorEntity[EinkaufslisteCoordinator], TodoListEnt
             "artikel": [i.name for i in (self.coordinator.data.purchase if self.coordinator.data else [])][:30],
             **self._sync_attrs(),
             "categories": dict(self.coordinator.categories),
+            "notes": dict(self.coordinator.notes),
+            "photos": sorted(self.coordinator.photos),
             "category_settings": self.coordinator.category_settings,
         }
 

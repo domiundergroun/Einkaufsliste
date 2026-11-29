@@ -4,7 +4,7 @@
  * mit Reitern für Geschäfte.
  * https://github.com/domiundergroun/Einkaufsliste
  */
-const CARD_VERSION = "2.0.0";
+const CARD_VERSION = "2.1.0";
 
 const ACCENTS = {
   bring: ["#ee524f", "#d63d3a"],
@@ -248,6 +248,23 @@ const DEFAULT_CATEGORIES = [
   { id: "getraenke", name: "Getränke", emoji: "🥤" }, { id: "drogerie", name: "Drogerie & Haushalt", emoji: "🧴" },
   { id: "tiefkuehl", name: "Tiefkühltruhe", emoji: "🧊" }, { id: "sonstiges", name: "Sonstiges", emoji: "🛒" },
 ];
+/** Foto im Browser verkleinern (max. 1280 px, JPEG), damit es schnell gespeichert ist. */
+async function resizeImage(file, max = 1280, quality = 0.82) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; img.src = url; });
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", quality);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 const emojiCache = new Map();
 
 function emojiFor(name) {
@@ -388,6 +405,8 @@ const ICONS = {
   chevron: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7.41 8.58 12 13.17l4.59-4.59L18 10l-6 6-6-6 1.41-1.42Z"/></svg>`,
   gear: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/></svg>`,
   close: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>`,
+  camera: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m8 3a5 5 0 0 0-5 5 5 5 0 0 0 5 5 5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 2a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3Z"/></svg>`,
+  note: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6m2 16H8v-2h8v2m0-4H8v-2h8v2m-3-5V3.5L18.5 9H13Z"/></svg>`,
   party: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="var(--acc)" opacity=".12"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
@@ -780,6 +799,54 @@ form.add input::placeholder { color: var(--secondary-text-color); opacity: .8; }
   background: var(--secondary-background-color); color: var(--primary-text-color); }
 .cr-btn:disabled { opacity: .25; cursor: default; }
 .cr-btn.eye { background: transparent; font-size: 1rem; }
+/* Bearbeiten: Zahnrad, Foto, Notiz */
+.ed-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.ed-head h3 { margin: 0; }
+#ed-gear.on { color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.ed-tools { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.tool-btn { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--divider-color); background: transparent;
+  border-radius: 12px; padding: 9px 12px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--primary-text-color); cursor: pointer; }
+.tool-btn[hidden] { display: none; }
+.tool-btn svg { width: 20px; height: 20px; color: var(--acc); }
+.tool-btn.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.i-dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #2f80ed; color: #fff;
+  font-weight: 800; font-size: .8rem; font-family: Georgia, serif; }
+.ed-photo { position: relative; margin-top: 12px; border-radius: 16px; overflow: hidden; background: var(--secondary-background-color);
+  min-height: 80px; }
+.ed-photo[hidden] { display: none; }
+.ed-photo img { display: block; width: 100%; max-height: 260px; object-fit: cover; cursor: zoom-in; }
+.ed-photo.loading::after { content: "Foto wird geladen …"; position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--secondary-text-color); font-size: .85rem; }
+.ed-photo.zoom { position: fixed; inset: 0; z-index: 30; border-radius: 0; background: rgba(0,0,0,.92); margin: 0;
+  display: grid; place-items: center; }
+.ed-photo.zoom img { max-height: 100vh; height: 100%; object-fit: contain; cursor: zoom-out; }
+.ph-del { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(0,0,0,.55); color: #fff; font-size: 15px; }
+.ed-note[hidden] { display: none; }
+.ed-note textarea { width: 100%; box-sizing: border-box; border: 1.5px solid var(--divider-color); border-radius: 12px; padding: 10px 12px;
+  font: inherit; background: var(--secondary-background-color); color: var(--primary-text-color); outline: 0; resize: vertical; }
+.ed-note textarea:focus { border-color: var(--acc); }
+.ed-info { font-size: .74rem; color: var(--secondary-text-color); margin: 10px 2px 0; }
+.ed-settings { margin-top: 14px; padding: 12px; border-radius: 16px; background: var(--secondary-background-color); }
+.ed-settings[hidden] { display: none; }
+.ed-set-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9rem; color: var(--primary-text-color); }
+.ed-set-title svg { width: 18px; height: 18px; color: var(--acc); }
+.ed-settings label { margin-top: 12px; }
+.ed-acc { margin-top: 12px; border-radius: 12px; background: var(--ha-card-background, var(--card-background-color, #fff)); padding: 0 10px; }
+.ed-acc > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 0; cursor: pointer;
+  font-size: .82rem; font-weight: 600; color: var(--secondary-text-color); }
+.ed-acc > summary::-webkit-details-marker { display: none; }
+.ed-cat-cur { margin-left: auto; color: var(--primary-text-color); font-weight: 600; }
+.ed-acc[open] > summary .acc-chev { transform: rotate(180deg); }
+.ed-acc .cat-pick { padding-bottom: 10px; }
+/* kleine Symbole auf den Kacheln: Foto / Notiz */
+.mini-badges { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 3px; }
+.mb { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #444;
+  box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.mb svg { width: 12px; height: 12px; }
+.mb.info { background: #2f80ed; color: #fff; font-weight: 800; font-size: 12px; font-family: Georgia, serif; }
+.row .mini-badges { position: static; margin-right: 2px; }
+.tile.checked .mini-badges { opacity: .6; }
 `;
 
 class EinkaufslisteCard extends HTMLElement {
@@ -792,6 +859,8 @@ class EinkaufslisteCard extends HTMLElement {
     this._assignOverride = new Map(); // key -> {store, ts}
     this._localChecked = new Map(); // uid -> ts (abgehakt, bevor HA es bestätigt)
     this._catOverride = new Map(); // key -> {cat, ts}
+    this._noteLocal = new Map(); // key -> {note, ts}
+    this._photoLocal = new Map(); // key -> {has, ts}
     this._recentOpen = false;
     this._tab = "";
     this._unsub = null;
@@ -957,6 +1026,28 @@ class EinkaufslisteCard extends HTMLElement {
       else return o.cat || categoryFor(item.summary);
     }
     return server || categoryFor(item.summary);
+  }
+
+  _noteOf(item) {
+    const key = item.summary.trim().toLowerCase();
+    const server = (this._attrs.notes || {})[key] || "";
+    const o = this._noteLocal.get(key);
+    if (o) {
+      if (o.note === server || Date.now() - o.ts > 15000) this._noteLocal.delete(key);
+      else return o.note;
+    }
+    return server;
+  }
+
+  _hasPhoto(item) {
+    const key = item.summary.trim().toLowerCase();
+    const server = (this._attrs.photos || []).includes(key);
+    const o = this._photoLocal.get(key);
+    if (o) {
+      if (o.has === server || Date.now() - o.ts > 30000) this._photoLocal.delete(key);
+      else return o.has;
+    }
+    return server;
   }
 
   /** Reihenfolge und ausgeblendete Bereiche für den aktuellen Reiter. */
@@ -1136,11 +1227,32 @@ class EinkaufslisteCard extends HTMLElement {
         </div>
         <div class="sheet" hidden>
           <div class="panel">
-            <h3>Artikel bearbeiten</h3>
+            <div class="ed-head"><h3>Artikel bearbeiten</h3>
+              <button class="icon-btn" id="ed-gear" type="button" title="Artikel-Einstellungen">${ICONS.gear}</button></div>
             <label>Name</label><input id="ed-name">
             <label>Beschreibung (Menge, Marke …)</label><input id="ed-spec" placeholder="z. B. 2 Liter, Bio">
-            <label>Geschäft</label><div class="store-pick"></div>
-            <label>Bereich im Geschäft</label><div class="store-pick cat-pick"></div>
+            <div class="ed-tools">
+              <button type="button" class="tool-btn" id="ed-photo-btn">${ICONS.camera}<span>Foto hinzufügen</span></button>
+              <button type="button" class="tool-btn" id="ed-note-btn"><span class="i-dot">i</span><span>Notiz anlegen</span></button>
+              <input type="file" accept="image/*" id="ed-file" hidden>
+            </div>
+            <div class="ed-photo" hidden>
+              <img id="ed-img" alt="Foto">
+              <button type="button" class="ph-del" title="Foto entfernen">✕</button>
+            </div>
+            <div class="ed-note" hidden>
+              <label>Notiz</label>
+              <textarea id="ed-note" rows="3" placeholder="z. B. die rote Packung, nicht die Light-Version"></textarea>
+            </div>
+            <p class="ed-info">📷 Foto und Notiz verschwinden automatisch, sobald der Artikel nicht mehr auf der Liste steht.</p>
+            <div class="ed-settings" hidden>
+              <div class="ed-set-title">${ICONS.gear}<span>Artikel-Einstellungen</span></div>
+              <label>Geschäft</label><div class="store-pick"></div>
+              <details class="ed-acc">
+                <summary><span>Bereich im Geschäft</span><span class="ed-cat-cur"></span><span class="acc-chev">${ICONS.chevron}</span></summary>
+                <div class="store-pick cat-pick"></div>
+              </details>
+            </div>
             <div class="actions">
               <button class="btn-del" type="button">Löschen</button>
               <button class="btn-cancel" type="button">Abbrechen</button>
@@ -1303,6 +1415,7 @@ class EinkaufslisteCard extends HTMLElement {
       if (!b) return;
       this._editCat = b.dataset.cat;
       for (const x of this._els.catPick.querySelectorAll("button")) x.classList.toggle("sel", x === b);
+      this._updateEdCat();
     });
     this._els.pick.addEventListener("click", (ev) => {
       const b = ev.target.closest("button[data-store]");
@@ -1313,6 +1426,44 @@ class EinkaufslisteCard extends HTMLElement {
     for (const inp of [this._els.edName, this._els.edSpec]) {
       inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") this._saveEditor(); if (ev.key === "Escape") this._closeEditor(); });
     }
+
+    // Foto & Notiz im Bearbeiten-Fenster
+    Object.assign(this._els, {
+      edSettings: $(".ed-settings"), edPhoto: $(".ed-photo"), edImg: $("#ed-img"), edFile: $("#ed-file"),
+      edNoteWrap: $(".ed-note"), edNote: $("#ed-note"), edPhotoBtn: $("#ed-photo-btn"), edNoteBtn: $("#ed-note-btn"),
+      edCatCur: $(".ed-cat-cur"), edAcc: $(".ed-acc"),
+    });
+    $("#ed-gear").addEventListener("click", () => {
+      this._els.edSettings.hidden = !this._els.edSettings.hidden;
+      $("#ed-gear").classList.toggle("on", !this._els.edSettings.hidden);
+    });
+    this._els.edPhotoBtn.addEventListener("click", () => this._els.edFile.click());
+    this._els.edFile.addEventListener("change", async () => {
+      const file = this._els.edFile.files && this._els.edFile.files[0];
+      this._els.edFile.value = "";
+      if (!file) return;
+      this._els.edPhotoBtn.querySelector("span").textContent = "Wird geladen …";
+      try {
+        this._edPhoto = await resizeImage(file);
+        this._edPhotoChange = "set";
+        this._showEdPhoto(this._edPhoto);
+      } catch (_) {
+        this._edPhotoMsg("Foto konnte nicht geladen werden.");
+      }
+      this._updateEdTools();
+    });
+    $(".ph-del").addEventListener("click", () => {
+      this._edPhoto = null;
+      this._edPhotoChange = this._edHadPhoto ? "delete" : null;
+      this._els.edPhoto.hidden = true;
+      this._updateEdTools();
+    });
+    this._els.edImg.addEventListener("click", () => this._els.edPhoto.classList.toggle("zoom"));
+    this._els.edNoteBtn.addEventListener("click", () => {
+      this._els.edNoteWrap.hidden = false;
+      this._els.edNote.focus();
+      this._updateEdTools();
+    });
 
     // Geschäft-Auswahl beim Hinzufügen
     this._els.picker = $(".picker");
@@ -1866,7 +2017,59 @@ class EinkaufslisteCard extends HTMLElement {
     this._editCatOrig = this._editCat;
     this._els.catPick.innerHTML = this._catSettings.catalog.map((c) => `<button type="button" data-cat="${esc(c.id)}"
       class="${this._editCat === c.id ? "sel" : ""}"><span class="slogo semoji">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join("");
+    this._updateEdCat();
+    // Artikel-Einstellungen und Bereich starten eingeklappt
+    this._els.edSettings.hidden = true;
+    this.shadowRoot.querySelector("#ed-gear").classList.remove("on");
+    this._els.edAcc.open = false;
+    // Notiz
+    this._edNoteOrig = this._noteOf(item);
+    this._els.edNote.value = this._edNoteOrig;
+    this._els.edNoteWrap.hidden = !this._edNoteOrig;
+    // Foto
+    this._edPhoto = null;
+    this._edPhotoChange = null;
+    this._edHadPhoto = this._hasPhoto(item);
+    this._els.edPhoto.hidden = true;
+    this._els.edPhoto.classList.remove("zoom");
+    if (this._edHadPhoto) {
+      this._showEdPhoto(null);
+      const uid = item.uid;
+      this._hass.callWS({ type: "einkaufsliste/item/photo/get", entity_id: this._config.entity, item: item.summary })
+        .then((r) => {
+          if (this._editUid !== uid || this._edPhotoChange) return;
+          if (r && r.data) { this._edPhoto = r.data; this._showEdPhoto(r.data); }
+          else { this._edHadPhoto = false; this._els.edPhoto.hidden = true; }
+          this._updateEdTools();
+        })
+        .catch(() => this._edPhotoMsg("Foto konnte nicht geladen werden."));
+    }
+    this._updateEdTools();
     this._els.sheet.hidden = false;
+  }
+
+  _showEdPhoto(src) {
+    this._els.edPhoto.hidden = false;
+    this._els.edPhoto.classList.toggle("loading", !src);
+    if (src) this._els.edImg.src = src;
+    else this._els.edImg.removeAttribute("src");
+  }
+
+  _edPhotoMsg(text) {
+    this._els.edPhotoBtn.querySelector("span").textContent = text;
+  }
+
+  _updateEdTools() {
+    const hasPhoto = !this._els.edPhoto.hidden;
+    this._els.edPhotoBtn.querySelector("span").textContent = hasPhoto ? "Foto ändern" : "Foto hinzufügen";
+    this._els.edPhotoBtn.classList.toggle("on", hasPhoto);
+    const noteOpen = !this._els.edNoteWrap.hidden;
+    this._els.edNoteBtn.hidden = noteOpen;
+  }
+
+  _updateEdCat() {
+    const info = this._catInfo(this._editCat);
+    this._els.edCatCur.textContent = `${info.emoji} ${info.name}`;
   }
 
   _closeEditor() {
@@ -1874,7 +2077,7 @@ class EinkaufslisteCard extends HTMLElement {
     this._editUid = null;
   }
 
-  _saveEditor() {
+  async _saveEditor() {
     const item = this._items.find((i) => i.uid === this._editUid);
     if (!item) return this._closeEditor();
     const name = this._els.edName.value.trim();
@@ -1884,19 +2087,42 @@ class EinkaufslisteCard extends HTMLElement {
     const renamed = name !== item.summary;
     if (renamed) data.rename = name;
     const storeChanged = this._editStore !== this._editStoreOrig;
+    const note = this._els.edNote.value.trim();
+    const noteChanged = note !== this._edNoteOrig;
+    const photoChange = this._edPhotoChange;
+    const photo = this._edPhoto;
+    const key = name.trim().toLowerCase();
     item.summary = name;
     item.description = spec;
-    this._call("update_item", data);
+    if (noteChanged) this._noteLocal.set(key, { note, ts: Date.now() });
+    if (photoChange) this._photoLocal.set(key, { has: photoChange === "set", ts: Date.now() });
+    this._closeEditor();
+    this._renderItems();
+
+    await this._call("update_item", data); // erst umbenennen, dann Notiz/Foto unter dem neuen Namen
     if (storeChanged) this._assign(name, this._editStore);
     if (this._editCat !== this._editCatOrig) {
-      const key = name.trim().toLowerCase();
       // Entspricht die Wahl der automatischen Erkennung, wird die Korrektur wieder entfernt
       const cat = this._editCat === categoryFor(name) ? "" : this._editCat;
       this._catOverride.set(key, { cat: cat || null, ts: Date.now() });
       this._call("set_category", { item: name, category: cat }, "einkaufsliste");
     }
-    this._closeEditor();
-    this._renderItems();
+    try {
+      if (noteChanged) {
+        await this._hass.callWS({ type: "einkaufsliste/item/note", entity_id: this._config.entity, item: name, note });
+      }
+      if (photoChange === "set" && photo) {
+        await this._hass.callWS({ type: "einkaufsliste/item/photo/set", entity_id: this._config.entity, item: name, data: photo });
+      } else if (photoChange === "delete") {
+        await this._hass.callWS({ type: "einkaufsliste/item/photo/delete", entity_id: this._config.entity, item: name });
+      }
+    } catch (e) {
+      this._noteLocal.delete(key);
+      this._photoLocal.delete(key);
+      this._error = e?.message || "Foto/Notiz konnte nicht gespeichert werden.";
+      this._sig = "";
+      this._renderItems();
+    }
   }
 
   _renderHeader() {
@@ -1932,16 +2158,19 @@ class EinkaufslisteCard extends HTMLElement {
     const icons = this._config.show_icons === true;
     const spec = item.description ? `<span class="spec">${esc(item.description)}</span>` : "";
     const badge = badgeStore ? `<span class="badge-store">${storeLogo(badgeStore)}</span>` : "";
+    const extras = scope === "r" ? "" : (this._hasPhoto(item) ? `<span class="mb" title="Foto">${ICONS.camera}</span>` : "") +
+      (this._noteOf(item) ? `<span class="mb info" title="${esc(this._noteOf(item))}">i</span>` : "");
+    const mini = extras ? `<span class="mini-badges">${extras}</span>` : "";
     if (this._config.layout === "list" && scope !== "r") {
       return `<button class="row${checked ? " checked" : ""}${this._isNew(item, scope + (checked ? "x" : ""))}" data-uid="${esc(item.uid)}" data-name="${esc(item.summary)}">
         <span class="ico">${iconHtml(item.summary, icons)}</span>
         <span class="txt"><span class="name">${esc(item.summary)}</span>${spec}</span>
-        ${badge}<span class="circle">${ICONS.check}</span></button>`;
+        ${mini}${badge}<span class="circle">${ICONS.check}</span></button>`;
     }
     return `<button class="tile${checked ? " checked" : ""}${this._isNew(item, scope + (checked ? "x" : ""))}" data-uid="${esc(item.uid)}" data-name="${esc(item.summary)}" title="${esc(item.summary)}">
       ${badge}<span class="ico">${iconHtml(item.summary, icons)}</span>
       <span class="name">${esc(item.summary)}</span>${spec}
-      <span class="tick">${ICONS.check}</span></button>`;
+      ${mini}<span class="tick">${ICONS.check}</span></button>`;
   }
 
   _block(items, scope, badgeStore = null, checked = []) {
@@ -1992,6 +2221,7 @@ class EinkaufslisteCard extends HTMLElement {
       this._config.group_by_category !== false
         ? [open.concat(checked).map((i) => this._catOf(i)), this._attrs.category_settings || null]
         : null,
+      open.concat(checked).map((i) => [this._hasPhoto(i), this._noteOf(i)]),
     ]);
     if (sig === this._sig) return;
     this._sig = sig;

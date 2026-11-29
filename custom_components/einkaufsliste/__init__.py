@@ -142,6 +142,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
     await Store(hass, STORAGE_VERSION, f"{DOMAIN}.sync.{entry.entry_id}").async_remove()
+    import shutil  # noqa: PLC0415
+
+    folder = hass.config.path(".storage", "einkaufsliste_fotos", entry.entry_id)
+    await hass.async_add_executor_job(lambda: shutil.rmtree(folder, ignore_errors=True))
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: EinkaufslisteConfigEntry) -> bool:

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 from typing import Any
 
 import voluptuous as vol
@@ -47,6 +49,10 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_load_lists)
     websocket_api.async_register_command(hass, ws_create_list)
     websocket_api.async_register_command(hass, ws_save_settings)
+    websocket_api.async_register_command(hass, ws_item_note)
+    websocket_api.async_register_command(hass, ws_item_photo_set)
+    websocket_api.async_register_command(hass, ws_item_photo_get)
+    websocket_api.async_register_command(hass, ws_item_photo_delete)
 
 
 def _entry_for(hass: HomeAssistant, entity_id: str) -> ConfigEntry | None:
@@ -354,3 +360,90 @@ async def ws_save_settings(hass: HomeAssistant, connection: websocket_api.Active
         entry, data=data, options=options, title=title, unique_id=unique_id
     )
     connection.send_result(msg["id"], {"reloading": True})
+
+
+# --------------------------------------------------------------------------- Notizen & Fotos
+MAX_PHOTO_BYTES = 3 * 1024 * 1024
+
+
+def _coordinator(hass: HomeAssistant, connection, msg: dict):
+    entry = _entry_for(hass, msg["entity_id"])
+    coordinator = getattr(entry, "runtime_data", None) if entry else None
+    if coordinator is None:
+        connection.send_error(msg["id"], "not_found", "Einkaufsliste nicht gefunden")
+    return coordinator
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "einkaufsliste/item/note",
+        vol.Required("entity_id"): str,
+        vol.Required("item"): str,
+        vol.Optional("note", default=""): str,
+    }
+)
+@websocket_api.async_response
+async def ws_item_note(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    if (coordinator := _coordinator(hass, connection, msg)) is None:
+        return
+    await coordinator.async_set_note(msg["item"], msg["note"])
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "einkaufsliste/item/photo/set",
+        vol.Required("entity_id"): str,
+        vol.Required("item"): str,
+        vol.Required("data"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_item_photo_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    if (coordinator := _coordinator(hass, connection, msg)) is None:
+        return
+    raw = msg["data"].split(",", 1)[-1]
+    try:
+        data = base64.b64decode(raw, validate=True)
+    except (binascii.Error, ValueError):
+        connection.send_error(msg["id"], "invalid_photo", "Foto konnte nicht gelesen werden.")
+        return
+    if len(data) > MAX_PHOTO_BYTES or not data.startswith((b"\xff\xd8", b"\x89PNG", b"RIFF")):
+        connection.send_error(msg["id"], "invalid_photo", "Das Foto ist zu groß oder kein Bild.")
+        return
+    await coordinator.async_set_photo(msg["item"], data)
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "einkaufsliste/item/photo/get",
+        vol.Required("entity_id"): str,
+        vol.Required("item"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_item_photo_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    if (coordinator := _coordinator(hass, connection, msg)) is None:
+        return
+    data = await coordinator.async_get_photo(msg["item"])
+    if data is None:
+        connection.send_result(msg["id"], {"data": None})
+        return
+    mime = "image/png" if data.startswith(b"\x89PNG") else "image/webp" if data.startswith(b"RIFF") else "image/jpeg"
+    connection.send_result(msg["id"], {"data": f"data:{mime};base64,{base64.b64encode(data).decode()}"})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "einkaufsliste/item/photo/delete",
+        vol.Required("entity_id"): str,
+        vol.Required("item"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_item_photo_delete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    if (coordinator := _coordinator(hass, connection, msg)) is None:
+        return
+    await coordinator.async_delete_photo(msg["item"])
+    connection.send_result(msg["id"], {"ok": True})
